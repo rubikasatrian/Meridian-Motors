@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-obsidian: #090b10;
+    --bg-surface: #0f131b;
+    --bg-surface-elevated: #141923;
+    --border-metallic: rgba(255, 255, 255, 0.1);
+    --border-gold: rgba(212, 175, 55, 0.35);
+    --accent-gold: #d4af37;
+    --accent-gold-bright: #e5c65c;
+    --accent-silver: #c9d1dc;
+  }
+
+  html {
+    background-color: var(--bg-obsidian);
+    color: #f2f3f5;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Frosted obsidian glass surfaces */
+.glass-panel {
+  background: linear-gradient(145deg, rgba(20, 25, 35, 0.72), rgba(9, 11, 16, 0.84));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.glass-nav {
+  background: rgba(9, 11, 16, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Specular light sweep on campaign cards */
+.specular-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.specular-card::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(212, 175, 55, 0.08) 47%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(212, 175, 55, 0.04) 53%,
+    transparent 65%
+  );
+  transform: translate3d(-65%, 0, 0) rotate(8deg);
+  transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+}
+
+.specular-card:hover::after {
+  transform: translate3d(65%, 0, 0) rotate(8deg);
+  opacity: 1;
+}
+
+/* Scroll reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Minimal luxury range sliders */
+input[type="range"].luxury-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].luxury-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #d4af37;
+  border: 2px solid #090b10;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.7), 0 4px 12px rgba(0, 0, 0, 0.55);
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+input[type="range"].luxury-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #e5c65c;
+}
+
+input[type="range"].luxury-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #d4af37;
+  border: 2px solid #090b10;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.7), 0 4px 12px rgba(0, 0, 0, 0.55);
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+input[type="range"].luxury-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.45);
+}
+
+/* Modal entrance */
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .specular-card::after {
+    display: none;
+  }
+  .animate-modal-in,
+  .animate-fade-in {
+    animation: none;
+  }
+}

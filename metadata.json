@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Motor House",
+  "description": "Ultra-modern digital luxury automotive showroom, interactive advertising showcase, commercial video reel player, and bespoke vehicle configurator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
