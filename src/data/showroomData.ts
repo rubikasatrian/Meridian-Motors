@@ -74,6 +74,16 @@ export interface CommercialVideo {
   vehicleInterest: string;
 }
 
+export interface GalleryImage {
+  id: string;
+  indexLabel: string;
+  title: string;
+  caption: string;
+  category: string;
+  src: string;
+  vehicleInterest: string;
+}
+
 export const SHOWROOM_ASSETS = {
   heroOffroader: '/src/assets/images/hero_luxury_offroader_1798059107936.jpg',
   ruggedSuv: '/src/assets/images/vehicle_rugged_suv_1798059108418.jpg',
@@ -380,5 +390,62 @@ export const COMMERCIAL_VIDEOS: CommercialVideo[] = [
     defaultSrc: 'https://files.catbox.moe/2coof6.mp4',
     poster: SHOWROOM_ASSETS.expeditionBanner,
     vehicleInterest: 'Sovereign LWB Reserve',
+  },
+  {
+    id: 'reel-alpine-feature',
+    reelLabel: 'Commercial Spotlight 03',
+    title: 'Unbroken Presence — All-Season Feature Cut',
+    directorNote:
+      'An extended showroom reel showcasing exterior stance, bespoke lighting geometry, and composed road presence in low light.',
+    durationLabel: 'Feature Cut',
+    campaignTag: 'Featured Spotlight · Meridian Collection',
+    defaultSrc: 'https://files.catbox.moe/fqm48q.mp4',
+    poster: 'https://files.catbox.moe/3bvk8p.jpeg',
+    vehicleInterest: 'Monolith G-400 Trail',
+  },
+  {
+    id: 'reel-atelier-edition',
+    reelLabel: 'Commercial Spotlight 04',
+    title: 'Precision & Poise — Twilight Studio Reel',
+    directorNote:
+      'A close-focus visual study highlighting cabin quietness, metallic surface depth, and effortless touring composure.',
+    durationLabel: 'Feature Cut',
+    campaignTag: 'Featured Spotlight · Executive Collection',
+    defaultSrc: 'https://files.catbox.moe/cdgep3.mp4',
+    poster: SHOWROOM_ASSETS.flagshipSuv,
+    vehicleInterest: 'Sovereign LWB Reserve',
+  },
+];
+
+export const GALLERY_IMAGES: GalleryImage[] = [
+  {
+    id: 'gallery-01',
+    indexLabel: 'Plate 01',
+    title: 'Sculpted Exterior Study',
+    caption:
+      'Signature lighting lines, tailored bodywork proportions, and dark metallic reflections captured in showroom lighting.',
+    category: 'Campaign Still',
+    src: 'https://files.catbox.moe/bhpi10.jpeg',
+    vehicleInterest: 'Sovereign LWB Reserve',
+  },
+  {
+    id: 'gallery-02',
+    indexLabel: 'Plate 02',
+    title: 'Commanding Stance & Detail',
+    caption:
+      'Precision-finished exterior trim and composed all-season presence tailored for executive arrival.',
+    category: 'Editorial Frame',
+    src: 'https://files.catbox.moe/yrnb6k.jpeg',
+    vehicleInterest: 'Aurelia S-580 Salon',
+  },
+  {
+    id: 'gallery-03',
+    indexLabel: 'Plate 03',
+    title: 'Spotlight Feature Frame',
+    caption:
+      'Still frame from Commercial Spotlight 03 highlighting silhouette balance and evening surface sheen.',
+    category: 'Film Still',
+    src: 'https://files.catbox.moe/3bvk8p.jpeg',
+    vehicleInterest: 'Monolith G-400 Trail',
   },
 ];

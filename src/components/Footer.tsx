@@ -38,6 +38,11 @@ export function Footer({ onOpenTestDrive, onOpenSponsorModal }: FooterProps) {
                 </a>
               </li>
               <li>
+                <a href="#gallery" className="hover:text-white transition-colors">
+                  Gallery
+                </a>
+              </li>
+              <li>
                 <a href="#configurator" className="hover:text-white transition-colors">
                   Configurator
                 </a>

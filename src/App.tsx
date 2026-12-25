@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CampaignsBento } from './components/CampaignsBento';
 import { VideoShowcase } from './components/VideoShowcase';
+import { EditorialGallery } from './components/EditorialGallery';
 import {
   ConfiguredBuildSummary,
   VehicleConfigurator,
@@ -101,6 +102,12 @@ export default function App() {
         />
 
         <VideoShowcase
+          onInquireVehicle={(vehicleName) =>
+            setModalContext({ kind: 'test-drive', vehicleName })
+          }
+        />
+
+        <EditorialGallery
           onInquireVehicle={(vehicleName) =>
             setModalContext({ kind: 'test-drive', vehicleName })
           }

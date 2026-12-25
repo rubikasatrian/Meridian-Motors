@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { label: 'Showcase', href: '#showcase' },
   { label: 'Campaigns', href: '#campaigns' },
   { label: 'Spotlights', href: '#spotlights' },
+  { label: 'Gallery', href: '#gallery' },
   { label: 'Configurator', href: '#configurator' },
 ];
 

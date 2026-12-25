@@ -18,6 +18,7 @@ interface VideoShowcaseProps {
 
 interface ReelCardProps {
   reel: CommercialVideo;
+  featured?: boolean;
   onInquire: (vehicleName: string, campaignNote: string) => void;
 }
 
@@ -28,7 +29,7 @@ function formatTime(sec: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-function CommercialReelCard({ reel, onInquire }: ReelCardProps) {
+function CommercialReelCard({ reel, featured = false, onInquire }: ReelCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -167,9 +168,19 @@ function CommercialReelCard({ reel, onInquire }: ReelCardProps) {
   const isCustom = videoSrc !== reel.defaultSrc;
 
   return (
-    <article className="reveal glass-panel rounded-2xl overflow-hidden flex flex-col border border-white/[0.1]">
+    <article
+      className={`reveal glass-panel rounded-2xl overflow-hidden border border-white/[0.1] ${
+        featured
+          ? 'lg:col-span-2 grid grid-cols-1 lg:grid-cols-12'
+          : 'flex flex-col'
+      }`}
+    >
       {/* HTML5 Video Stage */}
-      <div className="relative aspect-video bg-[#06080C] overflow-hidden group">
+      <div
+        className={`relative aspect-video bg-[#06080C] overflow-hidden group ${
+          featured ? 'lg:col-span-7 lg:aspect-auto lg:min-h-[380px]' : ''
+        }`}
+      >
         <video
           ref={videoRef}
           src={videoSrc}
@@ -312,7 +323,11 @@ function CommercialReelCard({ reel, onInquire }: ReelCardProps) {
       </div>
 
       {/* Campaign Copy + Attach Source Toggle */}
-      <div className="p-6 flex flex-col flex-1 justify-between gap-5">
+      <div
+        className={`p-6 flex flex-col flex-1 justify-between gap-5 ${
+          featured ? 'lg:col-span-5 lg:p-7' : ''
+        }`}
+      >
         <div>
           <p className="text-xs text-[#9099A8] mb-2">
             {reel.campaignTag}
@@ -442,15 +457,16 @@ export function VideoShowcase({ onInquireVehicle }: VideoShowcaseProps) {
             </h2>
           </div>
           <p className="text-sm text-[#A9B2C0] max-w-sm leading-relaxed">
-            Autoplaying broadcast cuts with custom playback controls. Swap in your own commercial URL or local MP4 file on either card at any time.
+            Autoplaying broadcast cuts with custom playback controls. Swap in your own commercial URL or local MP4 file on any card at any time.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7">
-          {COMMERCIAL_VIDEOS.map((reel) => (
+          {COMMERCIAL_VIDEOS.map((reel, idx) => (
             <CommercialReelCard
               key={reel.id}
               reel={reel}
+              featured={idx === COMMERCIAL_VIDEOS.length - 1 && COMMERCIAL_VIDEOS.length % 2 === 1}
               onInquire={onInquireVehicle}
             />
           ))}
