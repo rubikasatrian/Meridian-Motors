@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Check, SlidersHorizontal } from 'lucide-react';
 import { PAINT_FINISHES, PaintId, VEHICLES } from '../data/showroomData';
+import { useLanguage } from '../context/LanguageContext';
+import { TRANSLATIONS } from '../data/translations';
 
 export interface ConfiguredBuildSummary {
   vehicleName: string;
   category: string;
+  paintId: PaintId;
   paintName: string;
   totalPrice: number;
   mode: 'finance' | 'lease';
@@ -31,6 +34,10 @@ function formatCurrency(value: number): string {
 }
 
 export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps) {
+  const { lang } = useLanguage();
+  const t = TRANSLATIONS[lang];
+  const tc = t.configurator;
+
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(VEHICLES[0].id);
   const [selectedPaintId, setSelectedPaintId] = useState<PaintId>('obsidian');
   const [mode, setMode] = useState<'finance' | 'lease'>('finance');
@@ -49,6 +56,9 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
     () => PAINT_FINISHES.find((p) => p.id === selectedPaintId) ?? PAINT_FINISHES[0],
     [selectedPaintId]
   );
+
+  const vLoc = t.vehicles[vehicle.id];
+  const pLoc = t.paints[paint.id];
 
   const totalMsrp = vehicle.basePrice + paint.priceDelta;
   const maxDownPayment = Math.round((totalMsrp * 0.45) / 1000) * 1000;
@@ -72,14 +82,13 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
       return {
         monthlyPayment,
         amountFinanced: netCap,
-        secondaryLabel: 'Estimated APR',
+        secondaryLabel: tc.estApr,
         secondaryValue: `${apr.toFixed(1)}%`,
-        tertiaryLabel: 'Total Interest',
+        tertiaryLabel: tc.totalInterest,
         tertiaryValue: formatCurrency(totalInterest),
       };
     }
 
-    // Standard luxury lease formula: depreciation + money factor rent charge
     const residualAdjustment = term === 24 ? 0.06 : term === 48 ? -0.07 : 0;
     const residualValue =
       totalMsrp * Math.max(0.42, Math.min(0.72, vehicle.leaseResidualRatio + residualAdjustment));
@@ -91,12 +100,12 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
     return {
       monthlyPayment,
       amountFinanced: netCap,
-      secondaryLabel: 'Residual Value',
+      secondaryLabel: tc.residualValue,
       secondaryValue: formatCurrency(residualValue),
-      tertiaryLabel: 'Implied Rate',
+      tertiaryLabel: tc.impliedRate,
       tertiaryValue: `${equivalentApr.toFixed(2)}%`,
     };
-  }, [totalMsrp, clampedDown, clampedTrade, mode, term, vehicle]);
+  }, [totalMsrp, clampedDown, clampedTrade, mode, term, vehicle, tc]);
 
   const handleSelectVehicle = (id: string) => {
     setSelectedVehicleId(id);
@@ -106,8 +115,9 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
   const handleReserve = () => {
     onReserveBuild({
       vehicleName: `${vehicle.year} ${vehicle.name}`,
-      category: vehicle.category,
-      paintName: paint.name,
+      category: vLoc?.category ?? vehicle.category,
+      paintId: paint.id,
+      paintName: pLoc?.name ?? paint.name,
       totalPrice: totalMsrp,
       mode,
       termMonths: term,
@@ -116,16 +126,16 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
       monthlyPayment: Math.round(calculation.monthlyPayment),
       aprLabel:
         mode === 'finance'
-          ? `${vehicle.defaultApr.toFixed(1)}% APR`
-          : `Lease · ${calculation.tertiaryValue}`,
+          ? `${vehicle.defaultApr.toFixed(1)}%`
+          : calculation.tertiaryValue,
     });
   };
 
   const capabilityBars = [
-    { label: 'Comfort & Acoustics', value: vehicle.scores.comfort },
-    { label: 'Off-Road Capability', value: vehicle.scores.offRoad },
-    { label: 'Driver Technology', value: vehicle.scores.technology },
-    { label: 'Grand Touring Range', value: vehicle.scores.touring },
+    { label: tc.bars.comfort, value: vehicle.scores.comfort },
+    { label: tc.bars.offRoad, value: vehicle.scores.offRoad },
+    { label: tc.bars.technology, value: vehicle.scores.technology },
+    { label: tc.bars.touring, value: vehicle.scores.touring },
   ];
 
   const downPct = maxDownPayment > 0 ? (clampedDown / maxDownPayment) * 100 : 0;
@@ -137,36 +147,36 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
       className="relative py-20 sm:py-28 bg-[#090B10] border-t border-white/[0.06]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Header */}
         <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#D4AF37] tracking-[0.06em] mb-3">
-              Bespoke Studio &amp; Calculator
+            <p className="text-xs font-medium text-[#D4AF37] tracking-[0.04em] mb-3">
+              {tc.kicker}
             </p>
             <h2
-              className="font-display font-semibold text-white tracking-[-0.02em] leading-[1.1]"
+              className="font-display font-semibold text-white tracking-[-0.02em] leading-[1.12]"
               style={{
-                fontSize: 'clamp(1.9rem, 3.2vw, 2.9rem)',
+                fontSize: 'clamp(1.85rem, 3.1vw, 2.8rem)',
                 textWrap: 'balance',
               }}
             >
-              Configure your vehicle &amp; estimate monthly payments
+              {tc.heading}
             </h2>
           </div>
 
           <p className="text-sm text-[#A9B2C0] max-w-sm leading-relaxed">
-            Compare cabin acoustics, expedition geometry, and real-time loan or lease structures across all four signature body styles.
+            {tc.description}
           </p>
         </div>
 
         {/* 4-Vehicle Selector Tabs */}
         <div
           role="tablist"
-          aria-label="Select vehicle model"
+          aria-label={tc.tabListAria}
           className="reveal grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-[#0F131B] border border-white/[0.08] mb-8"
         >
           {VEHICLES.map((v) => {
             const active = v.id === selectedVehicleId;
+            const loc = t.vehicles[v.id];
             return (
               <button
                 key={v.id}
@@ -181,7 +191,7 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 }`}
               >
                 <div className="text-xs sm:text-sm font-semibold truncate">
-                  {v.shortName}
+                  {loc?.shortName ?? v.shortName}
                 </div>
                 <div className="text-[11px] mt-0.5 flex items-center justify-between gap-2">
                   <span className="truncate opacity-80">{v.name}</span>
@@ -194,17 +204,15 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
           })}
         </div>
 
-        {/* Main Split: Studio Stage (left 7 cols) + Payment Calculator (right 5 cols) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-stretch">
           {/* Left Studio Panel */}
           <div className="reveal lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col">
-            {/* Vehicle Visual Stage with instant paint grading */}
             <div className="relative aspect-[16/10] bg-[#080A0F] overflow-hidden">
               {!imageError ? (
                 <img
                   key={vehicle.id}
                   src={vehicle.image}
-                  alt={`${vehicle.name} finished in ${paint.name}`}
+                  alt={`${vehicle.name} — ${pLoc?.name ?? paint.name}`}
                   referrerPolicy="no-referrer"
                   onError={() => setImageError(true)}
                   style={{ filter: paint.imageFilter }}
@@ -216,7 +224,6 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 </div>
               )}
 
-              {/* Studio paint tonal tint layer */}
               <div
                 aria-hidden="true"
                 style={{
@@ -227,7 +234,6 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 className="absolute inset-0 pointer-events-none transition-all duration-500"
               />
 
-              {/* Subtle colored studio floor reflection glow */}
               <div
                 aria-hidden="true"
                 style={{
@@ -236,32 +242,29 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 className="absolute inset-0 pointer-events-none transition-all duration-500"
               />
 
-              {/* Edge vignette blending into obsidian panel */}
               <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#0D1119] via-transparent to-[#090B10]/35 pointer-events-none"
               />
 
-              {/* Quiet top-left vehicle title overlay */}
               <div className="absolute top-5 left-5 right-5 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-xs text-[#D4AF37] font-medium">
-                    {vehicle.year} {vehicle.category}
+                    {vehicle.year} {vLoc?.category ?? vehicle.category}
                   </p>
                   <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                     {vehicle.name}
                   </h3>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] text-[#A9B2C0]">Configured Total</p>
+                  <p className="text-[11px] text-[#A9B2C0]">{tc.configuredTotal}</p>
                   <p className="font-display text-xl sm:text-2xl font-semibold text-white font-mono-tabular">
                     {formatCurrency(totalMsrp)}
                   </p>
                 </div>
               </div>
 
-              {/* Active Paint Indicator bottom-left */}
-              <div className="absolute bottom-4 left-5 flex items-center gap-2.5 text-xs">
+              <div className="absolute bottom-4 left-5 flex flex-wrap items-center gap-2.5 text-xs">
                 <span
                   className="w-3.5 h-3.5 rounded-full border shrink-0"
                   style={{
@@ -269,30 +272,37 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                     borderColor: paint.swatchRingHex,
                   }}
                 />
-                <span className="text-white font-medium">{paint.name}</span>
+                <span className="text-white font-medium">
+                  {pLoc?.name ?? paint.name}
+                </span>
                 <span className="text-white/30" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#C9D1DC]">{paint.finishType}</span>
+                <span className="text-[#C9D1DC]">
+                  {pLoc?.finishType ?? paint.finishType}
+                </span>
                 <span className="text-[#D4AF37] font-mono-tabular">
-                  {paint.priceDelta === 0 ? 'Included' : `+${formatCurrency(paint.priceDelta)}`}
+                  {paint.priceDelta === 0
+                    ? tc.included
+                    : `+${formatCurrency(paint.priceDelta)}`}
                 </span>
               </div>
             </div>
 
-            {/* Paint Swatches + Specs + Capability Progress Bars */}
             <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-7">
-              {/* Exterior Paint Finish Switcher */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-xs font-medium text-[#C9D1DC]">
-                    Exterior Paint Finish
+                    {tc.exteriorPaint}
                   </span>
-                  <span className="text-xs text-[#8D96A5]">{paint.finishType}</span>
+                  <span className="text-xs text-[#8D96A5]">
+                    {pLoc?.finishType ?? paint.finishType}
+                  </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {PAINT_FINISHES.map((swatch) => {
                     const active = swatch.id === selectedPaintId;
+                    const sLoc = t.paints[swatch.id];
                     return (
                       <button
                         key={swatch.id}
@@ -322,11 +332,11 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                         </span>
                         <span className="min-w-0">
                           <span className="block text-xs font-medium truncate">
-                            {swatch.name}
+                            {sLoc?.name ?? swatch.name}
                           </span>
                           <span className="block text-[11px] font-mono-tabular text-[#8D96A5]">
                             {swatch.priceDelta === 0
-                              ? 'Incl.'
+                              ? tc.includedShort
                               : `+${formatCurrency(swatch.priceDelta)}`}
                           </span>
                         </span>
@@ -336,17 +346,16 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 </div>
               </div>
 
-              {/* Description + Quick Specs Grid */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-6 border-t border-white/[0.08]">
                 <div className="md:col-span-5 space-y-3">
                   <p className="text-xs font-medium text-[#D4AF37]">
-                    {vehicle.powertrain}
+                    {vLoc?.powertrain ?? vehicle.powertrain}
                   </p>
                   <p className="text-sm text-[#B8C0CC] leading-relaxed">
-                    {vehicle.tagline}
+                    {vLoc?.tagline ?? vehicle.tagline}
                   </p>
                   <ul className="space-y-1.5 pt-1">
-                    {vehicle.highlights.map((h) => (
+                    {(vLoc?.highlights ?? vehicle.highlights).map((h) => (
                       <li
                         key={h}
                         className="text-xs text-[#C9D1DC] flex items-start gap-2"
@@ -358,25 +367,30 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                   </ul>
                 </div>
 
-                {/* Animated Capability Comparison Bars */}
                 <div className="md:col-span-7 space-y-4">
                   <div className="grid grid-cols-3 gap-3 pb-4 border-b border-white/[0.07]">
                     <div>
-                      <span className="block text-[11px] text-[#8D96A5]">Torque</span>
+                      <span className="block text-[11px] text-[#8D96A5]">
+                        {tc.torqueLabel}
+                      </span>
                       <span className="font-mono-tabular text-sm font-semibold text-white">
-                        {vehicle.telemetry.torque}
+                        {vLoc?.telemetry.torque ?? vehicle.telemetry.torque}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#8D96A5]">Range</span>
+                      <span className="block text-[11px] text-[#8D96A5]">
+                        {tc.rangeLabel}
+                      </span>
                       <span className="font-mono-tabular text-sm font-semibold text-white">
-                        {vehicle.telemetry.range}
+                        {vLoc?.telemetry.range ?? vehicle.telemetry.range}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#8D96A5]">Clearance</span>
+                      <span className="block text-[11px] text-[#8D96A5]">
+                        {tc.clearanceLabel}
+                      </span>
                       <span className="font-mono-tabular text-sm font-semibold text-white">
-                        {vehicle.telemetry.clearance}
+                        {vLoc?.telemetry.clearance ?? vehicle.telemetry.clearance}
                       </span>
                     </div>
                   </div>
@@ -411,15 +425,15 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-[#D4AF37]" />
                   <h3 className="font-display text-lg font-semibold text-white">
-                    Payment Estimator
+                    {tc.estimatorTitle}
                   </h3>
                 </div>
                 <span className="text-xs text-[#8D96A5] font-mono-tabular">
-                  {vehicle.telemetry.cabinRating} Cabin
+                  {vLoc?.telemetry.cabinRating ?? vehicle.telemetry.cabinRating}{' '}
+                  {tc.cabinSuffix}
                 </span>
               </div>
 
-              {/* Finance / Lease Segmented Switch */}
               <div className="grid grid-cols-2 p-1 rounded-xl bg-[#090B10] border border-white/[0.08]">
                 <button
                   type="button"
@@ -430,7 +444,7 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                       : 'text-[#A9B2C0] hover:text-white'
                   }`}
                 >
-                  Loan Finance
+                  {tc.financeTab}
                 </button>
                 <button
                   type="button"
@@ -441,43 +455,41 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                       : 'text-[#A9B2C0] hover:text-white'
                   }`}
                 >
-                  Executive Lease
+                  {tc.leaseTab}
                 </button>
               </div>
 
-              {/* Headline Monthly Estimate */}
               <div className="py-5 px-5 rounded-xl bg-[#090B10]/80 border border-white/[0.08]">
                 <p className="text-xs text-[#A9B2C0] mb-1">
-                  Estimated {mode === 'finance' ? 'Monthly Finance' : 'Monthly Lease'} Payment
+                  {tc.estPaymentLabel(mode)}
                 </p>
                 <div className="flex items-baseline gap-2">
                   <span className="font-display text-4xl sm:text-5xl font-semibold text-white font-mono-tabular tracking-tight">
                     {formatCurrency(calculation.monthlyPayment)}
                   </span>
-                  <span className="text-sm text-[#9099A8]">/ month</span>
+                  <span className="text-sm text-[#9099A8]">{tc.perMonth}</span>
                 </div>
                 <p className="text-xs text-[#818B9B] mt-2">
-                  {term} months · {paint.name} · Excluding local tax &amp; registration
+                  {tc.termSummary(term, pLoc?.name ?? paint.name)}
                 </p>
               </div>
 
-              {/* Term Selector */}
               <div>
                 <div className="flex items-center justify-between text-xs mb-2.5">
-                  <span className="text-[#C9D1DC] font-medium">Term Length</span>
+                  <span className="text-[#C9D1DC] font-medium">{tc.termLength}</span>
                   <span className="font-mono-tabular text-[#D4AF37]">
-                    {term} months
+                    {term} {tc.monthsFull}
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
-                  {(mode === 'finance' ? FINANCE_TERMS : LEASE_TERMS).map((t) => {
-                    const active = term === t;
+                  {(mode === 'finance' ? FINANCE_TERMS : LEASE_TERMS).map((tVal) => {
+                    const active = term === tVal;
                     return (
                       <button
-                        key={t}
+                        key={tVal}
                         type="button"
                         onClick={() =>
-                          mode === 'finance' ? setFinanceTerm(t) : setLeaseTerm(t)
+                          mode === 'finance' ? setFinanceTerm(tVal) : setLeaseTerm(tVal)
                         }
                         className={`py-2 rounded-lg text-xs font-mono-tabular font-medium border transition-colors cursor-pointer ${
                           active
@@ -485,18 +497,17 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                             : 'bg-white/[0.02] border-white/[0.08] text-[#9BA4B3] hover:text-white hover:border-white/20'
                         }`}
                       >
-                        {t} mo
+                        {tVal} {tc.monthsShort}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Down Payment Slider */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="down-payment-slider" className="text-[#C9D1DC] font-medium">
-                    Down Payment
+                    {tc.downPayment}
                   </label>
                   <span className="font-mono-tabular text-white font-medium">
                     {formatCurrency(clampedDown)}
@@ -521,11 +532,10 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 </div>
               </div>
 
-              {/* Trade-In Equity Slider */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <label htmlFor="trade-in-slider" className="text-[#C9D1DC] font-medium">
-                    Estimated Trade-In Value
+                    {tc.tradeInValue}
                   </label>
                   <span className="font-mono-tabular text-white font-medium">
                     {formatCurrency(clampedTrade)}
@@ -550,24 +560,25 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
                 </div>
               </div>
 
-              {/* Breakdown Rows */}
               <dl className="pt-4 border-t border-white/[0.08] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <dt className="text-[#9BA4B3]">Base Vehicle MSRP</dt>
+                  <dt className="text-[#9BA4B3]">{tc.baseMsrp}</dt>
                   <dd className="font-mono-tabular text-[#D6DBE3]">
                     {formatCurrency(vehicle.basePrice)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-[#9BA4B3]">Exterior Finish ({paint.name})</dt>
+                  <dt className="text-[#9BA4B3]">
+                    {tc.exteriorFinishRow(pLoc?.name ?? paint.name)}
+                  </dt>
                   <dd className="font-mono-tabular text-[#D6DBE3]">
                     {paint.priceDelta === 0
-                      ? 'Included'
+                      ? tc.included
                       : `+${formatCurrency(paint.priceDelta)}`}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-[#9BA4B3]">Net Capitalized Balance</dt>
+                  <dt className="text-[#9BA4B3]">{tc.netBalance}</dt>
                   <dd className="font-mono-tabular text-white font-medium">
                     {formatCurrency(calculation.amountFinanced)}
                   </dd>
@@ -592,7 +603,7 @@ export function VehicleConfigurator({ onReserveBuild }: VehicleConfiguratorProps
               onClick={handleReserve}
               className="w-full py-3.5 px-5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C65C] text-[#090B10] text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_10px_28px_rgba(212,175,55,0.2)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C65C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090B10]"
             >
-              <span>Lock In Build &amp; Reserve</span>
+              <span>{tc.reserveCta}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

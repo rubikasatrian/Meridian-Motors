@@ -1,4 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { TRANSLATIONS } from '../data/translations';
 
 interface FooterProps {
   onOpenTestDrive: () => void;
@@ -6,6 +8,9 @@ interface FooterProps {
 }
 
 export function Footer({ onOpenTestDrive, onOpenSponsorModal }: FooterProps) {
+  const { lang } = useLanguage();
+  const tf = TRANSLATIONS[lang].footer;
+
   return (
     <footer className="bg-[#07090D] border-t border-white/[0.08] py-14 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -15,60 +20,65 @@ export function Footer({ onOpenTestDrive, onOpenSponsorModal }: FooterProps) {
               MERIDIAN
             </div>
             <p className="text-sm text-[#8D96A5] leading-relaxed max-w-sm">
-              Private digital showroom curating body-on-frame luxury off-roaders, executive grand tourers, and direct partner allocations across Zurich, Los Angeles, and Tokyo.
+              {tf.description}
             </p>
           </div>
 
           <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-medium text-[#D4AF37]">Showroom</h4>
+            <h4 className="text-xs font-medium text-[#D4AF37]">
+              {tf.showroomHeading}
+            </h4>
             <ul className="space-y-2 text-sm text-[#A9B2C0]">
               <li>
                 <a href="#showcase" className="hover:text-white transition-colors">
-                  Overview
+                  {tf.links.overview}
                 </a>
               </li>
               <li>
                 <a href="#campaigns" className="hover:text-white transition-colors">
-                  Ad Campaigns
+                  {tf.links.campaigns}
                 </a>
               </li>
               <li>
                 <a href="#spotlights" className="hover:text-white transition-colors">
-                  Commercial Reels
+                  {tf.links.reels}
                 </a>
               </li>
               <li>
                 <a href="#gallery" className="hover:text-white transition-colors">
-                  Gallery
+                  {tf.links.gallery}
                 </a>
               </li>
               <li>
                 <a href="#configurator" className="hover:text-white transition-colors">
-                  Configurator
+                  {tf.links.configurator}
                 </a>
               </li>
             </ul>
           </div>
 
           <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-medium text-[#D4AF37]">Lounges</h4>
+            <h4 className="text-xs font-medium text-[#D4AF37]">
+              {tf.loungesHeading}
+            </h4>
             <ul className="space-y-2 text-sm text-[#A9B2C0]">
-              <li>Beverly Hills</li>
-              <li>Zurich Paradeplatz</li>
-              <li>Geneva Lakefront</li>
-              <li>Tokyo Minami-Aoyama</li>
+              {tf.cities.map((city) => (
+                <li key={city}>{city}</li>
+              ))}
             </ul>
           </div>
 
           <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-medium text-[#D4AF37]">Private Desk</h4>
+            <h4 className="text-xs font-medium text-[#D4AF37]">
+              {tf.privateDeskHeading}
+            </h4>
             <div className="flex flex-col items-start gap-2.5">
               <button
                 type="button"
                 onClick={onOpenTestDrive}
                 className="inline-flex items-center gap-1.5 text-sm text-white hover:text-[#E5C65C] transition-colors cursor-pointer"
               >
-                <span>Schedule VIP Test Drive</span>
+                <span>{tf.scheduleCta}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
               <button
@@ -76,7 +86,7 @@ export function Footer({ onOpenTestDrive, onOpenSponsorModal }: FooterProps) {
                 onClick={onOpenSponsorModal}
                 className="inline-flex items-center gap-1.5 text-sm text-[#B8C0CC] hover:text-white transition-colors cursor-pointer"
               >
-                <span>Enclosed Delivery Quote</span>
+                <span>{tf.deliveryCta}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -84,9 +94,9 @@ export function Footer({ onOpenTestDrive, onOpenSponsorModal }: FooterProps) {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#7C8596]">
-          <p>© {new Date().getFullYear()} Meridian Motor House. All rights reserved.</p>
+          <p>{tf.copyright(new Date().getFullYear())}</p>
           <p className="max-w-xl sm:text-right leading-relaxed">
-            Monthly loan and lease estimates are illustrative only and exclude destination charges, taxes, title, and registration fees. Final terms subject to credit approval by partner financial institutions.
+            {tf.disclaimer}
           </p>
         </div>
       </div>

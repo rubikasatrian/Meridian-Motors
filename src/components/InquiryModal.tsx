@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { CalendarCheck, CheckCircle2, X } from 'lucide-react';
 import { AdCampaign, VEHICLES } from '../data/showroomData';
 import { ConfiguredBuildSummary } from './VehicleConfigurator';
+import { useLanguage } from '../context/LanguageContext';
+import { TRANSLATIONS } from '../data/translations';
 
 export type ModalContext =
   | { kind: 'test-drive'; vehicleName?: string }
@@ -23,6 +25,10 @@ function formatMoney(n: number): string {
 }
 
 export function InquiryModal({ context, onClose }: InquiryModalProps) {
+  const { lang } = useLanguage();
+  const t = TRANSLATIONS[lang];
+  const tm = t.modal;
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -61,32 +67,37 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
 
   if (!context) return null;
 
+  const campaignLoc =
+    context.kind === 'campaign' ? t.campaignsData[context.campaign.id] : null;
+  const paintLoc =
+    context.kind === 'build' ? t.paints[context.summary.paintId]?.name ?? context.summary.paintName : '';
+
   const heading =
     context.kind === 'test-drive'
-      ? 'Book a VIP Test Drive'
+      ? tm.headings.testDrive
       : context.kind === 'campaign'
-        ? context.campaign.title
+        ? campaignLoc?.title ?? context.campaign.title
         : context.kind === 'build'
-          ? 'Lock In Your Custom Build'
-          : 'Private Delivery & Concierge Quote';
+          ? tm.headings.build
+          : tm.headings.sponsor;
 
   const kicker =
     context.kind === 'test-drive'
-      ? 'Private Showroom & Doorstep Handover'
+      ? tm.kickers.testDrive
       : context.kind === 'campaign'
-        ? `${context.campaign.partner} · ${context.campaign.offerHeadline}`
+        ? `${campaignLoc?.partner ?? context.campaign.partner} · ${campaignLoc?.offerHeadline ?? context.campaign.offerHeadline}`
         : context.kind === 'build'
-          ? `${context.summary.paintName} · ${formatMoney(context.summary.monthlyPayment)}/mo est.`
-          : 'Alpine Bespoke Mobility';
+          ? tm.kickers.buildEstimate(paintLoc, formatMoney(context.summary.monthlyPayment))
+          : tm.kickers.sponsor;
 
   const submitLabel =
     context.kind === 'test-drive'
-      ? 'Confirm VIP Appointment'
+      ? tm.submitLabels.testDrive
       : context.kind === 'campaign'
-        ? context.campaign.ctaLabel
+        ? campaignLoc?.ctaLabel ?? context.campaign.ctaLabel
         : context.kind === 'build'
-          ? 'Submit Build Reservation'
-          : 'Request Delivery Quote';
+          ? tm.submitLabels.build
+          : tm.submitLabels.sponsor;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,15 +106,15 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
     const trimmedPhone = phone.trim();
 
     if (trimmedName.length < 2) {
-      setErrorMsg('Please enter your full name.');
+      setErrorMsg(tm.validation.name);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+      setErrorMsg(tm.validation.email);
       return;
     }
     if (trimmedPhone.replace(/\D/g, '').length < 7) {
-      setErrorMsg('Please enter a valid phone number.');
+      setErrorMsg(tm.validation.phone);
       return;
     }
 
@@ -126,7 +137,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close modal"
+          aria-label={tm.closeAria}
           className="absolute top-5 right-5 p-2 rounded-lg text-[#9BA4B3] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -144,31 +155,39 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
               </h2>
             </div>
 
-            {/* Build or Campaign Summary Strip */}
             {context.kind === 'build' && (
               <div className="mb-5 p-4 rounded-xl bg-[#090B10] border border-[#D4AF37]/25 grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="block text-[#8D96A5]">Vehicle &amp; Paint</span>
+                  <span className="block text-[#8D96A5]">
+                    {tm.buildSummary.vehicleAndPaint}
+                  </span>
                   <span className="text-white font-medium">
-                    {context.summary.vehicleName} · {context.summary.paintName}
+                    {context.summary.vehicleName} · {paintLoc}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="block text-[#8D96A5]">Configured Total</span>
+                  <span className="block text-[#8D96A5]">{tm.buildSummary.total}</span>
                   <span className="font-mono-tabular text-white font-medium">
                     {formatMoney(context.summary.totalPrice)}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[#8D96A5]">Structure</span>
+                  <span className="block text-[#8D96A5]">
+                    {tm.buildSummary.structure}
+                  </span>
                   <span className="text-[#C9D1DC]">
-                    {context.summary.mode === 'finance' ? 'Loan Finance' : 'Executive Lease'} · {context.summary.termMonths} mo
+                    {context.summary.mode === 'finance'
+                      ? tm.buildSummary.financeLabel
+                      : tm.buildSummary.leaseLabel}{' '}
+                    · {context.summary.termMonths} {t.configurator.monthsShort}
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="block text-[#8D96A5]">Est. Payment</span>
+                  <span className="block text-[#8D96A5]">
+                    {tm.buildSummary.estPayment}
+                  </span>
                   <span className="font-mono-tabular text-[#E5C65C] font-semibold">
-                    {formatMoney(context.summary.monthlyPayment)} / mo
+                    {formatMoney(context.summary.monthlyPayment)} {t.configurator.perMonth}
                   </span>
                 </div>
               </div>
@@ -177,12 +196,16 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
             {context.kind === 'campaign' && (
               <div className="mb-5 p-4 rounded-xl bg-[#090B10] border border-white/[0.08] text-xs space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#A9B2C0]">{context.campaign.partner}</span>
+                  <span className="text-[#A9B2C0]">
+                    {campaignLoc?.partner ?? context.campaign.partner}
+                  </span>
                   <span className="font-mono-tabular text-[#E5C65C] font-semibold">
-                    {context.campaign.offerHeadline}
+                    {campaignLoc?.offerHeadline ?? context.campaign.offerHeadline}
                   </span>
                 </div>
-                <p className="text-[#8D96A5]">{context.campaign.terms}</p>
+                <p className="text-[#8D96A5]">
+                  {campaignLoc?.terms ?? context.campaign.terms}
+                </p>
               </div>
             )}
 
@@ -190,7 +213,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="inq-name" className="block text-xs text-[#C9D1DC] mb-1.5">
-                    Full Name
+                    {tm.fields.fullName}
                   </label>
                   <input
                     id="inq-name"
@@ -198,13 +221,13 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Claire Bennett"
+                    placeholder={tm.fields.fullNamePlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-lg text-sm bg-white/[0.04] border border-white/[0.12] text-white placeholder:text-[#667080] focus:outline-none focus:border-[#D4AF37]"
                   />
                 </div>
                 <div>
                   <label htmlFor="inq-phone" className="block text-xs text-[#C9D1DC] mb-1.5">
-                    Direct Phone
+                    {tm.fields.phone}
                   </label>
                   <input
                     id="inq-phone"
@@ -212,7 +235,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 (310) 555-0194"
+                    placeholder={tm.fields.phonePlaceholder}
                     className="w-full px-3.5 py-2.5 rounded-lg text-sm bg-white/[0.04] border border-white/[0.12] text-white placeholder:text-[#667080] focus:outline-none focus:border-[#D4AF37]"
                   />
                 </div>
@@ -220,7 +243,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
 
               <div>
                 <label htmlFor="inq-email" className="block text-xs text-[#C9D1DC] mb-1.5">
-                  Email Address
+                  {tm.fields.email}
                 </label>
                 <input
                   id="inq-email"
@@ -228,7 +251,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="claire.bennett@domain.com"
+                  placeholder={tm.fields.emailPlaceholder}
                   className="w-full px-3.5 py-2.5 rounded-lg text-sm bg-white/[0.04] border border-white/[0.12] text-white placeholder:text-[#667080] focus:outline-none focus:border-[#D4AF37]"
                 />
               </div>
@@ -240,7 +263,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
                       htmlFor="inq-vehicle"
                       className="block text-xs text-[#C9D1DC] mb-1.5"
                     >
-                      Vehicle of Interest
+                      {tm.fields.vehicle}
                     </label>
                     <select
                       id="inq-vehicle"
@@ -258,7 +281,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
 
                   <div>
                     <label htmlFor="inq-date" className="block text-xs text-[#C9D1DC] mb-1.5">
-                      Preferred Date
+                      {tm.fields.date}
                     </label>
                     <input
                       id="inq-date"
@@ -273,7 +296,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
 
               <div>
                 <span className="block text-xs text-[#C9D1DC] mb-1.5">
-                  Handover Preference
+                  {tm.fields.handover}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -285,7 +308,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
                         : 'bg-white/[0.03] border-white/[0.1] text-[#A9B2C0] hover:text-white'
                     }`}
                   >
-                    Private Home Concierge
+                    {tm.fields.concierge}
                   </button>
                   <button
                     type="button"
@@ -296,21 +319,21 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
                         : 'bg-white/[0.03] border-white/[0.1] text-[#A9B2C0] hover:text-white'
                     }`}
                   >
-                    In-Showroom Lounge
+                    {tm.fields.showroom}
                   </button>
                 </div>
               </div>
 
               <div>
                 <label htmlFor="inq-notes" className="block text-xs text-[#C9D1DC] mb-1.5">
-                  Notes or Trade-In Vehicle (Optional)
+                  {tm.fields.notes}
                 </label>
                 <textarea
                   id="inq-notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Share preferred exterior trim, delivery city, or trade-in model."
+                  placeholder={tm.fields.notesPlaceholder}
                   className="w-full px-3.5 py-2.5 rounded-lg text-sm bg-white/[0.04] border border-white/[0.12] text-white placeholder:text-[#667080] focus:outline-none focus:border-[#D4AF37] resize-none"
                 />
               </div>
@@ -337,15 +360,13 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
             </div>
             <div className="space-y-1.5">
               <p className="text-xs font-mono-tabular text-[#D4AF37]">
-                Reference {submittedRef}
+                {tm.confirmation.referencePrefix} {submittedRef}
               </p>
               <h3 className="font-display text-2xl font-semibold text-white">
-                Request received
+                {tm.confirmation.title}
               </h3>
               <p className="text-sm text-[#B8C0CC] max-w-sm mx-auto leading-relaxed">
-                Thank you, {fullName}. A dedicated specialist from our partner concierge desk will contact you at{' '}
-                <span className="text-white">{email}</span> within one business hour to confirm your{' '}
-                {selectedVehicle} details.
+                {tm.confirmation.body(fullName, email, selectedVehicle)}
               </p>
             </div>
             <button
@@ -353,7 +374,7 @@ export function InquiryModal({ context, onClose }: InquiryModalProps) {
               onClick={onClose}
               className="mt-4 px-6 py-2.5 rounded-xl bg-white/[0.1] hover:bg-white/[0.16] border border-white/20 text-sm font-medium text-white transition-colors cursor-pointer"
             >
-              Return to Showroom
+              {tm.confirmation.returnBtn}
             </button>
           </div>
         )}
